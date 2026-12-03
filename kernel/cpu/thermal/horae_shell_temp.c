@@ -88,8 +88,8 @@ static int horae_shell_probe(struct platform_device *pdev)
 
 	hst->shell_id = result;
 
-	tz_dev = thermal_zone_device_register(dev_node->name,
-			0, 0, hst, &shell_thermal_zone_ops, NULL, 0, 0);
+	tz_dev = thermal_zone_device_register_with_trips(dev_node->name,
+			NULL, 0, 0, hst, &shell_thermal_zone_ops, NULL, 0, 0);
 	if (IS_ERR_OR_NULL(tz_dev)) {
 		pr_err("register thermal zone for shell failed\n");
 		ret = -ENODEV;
