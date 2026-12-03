@@ -28,7 +28,7 @@
 #define INVALID_TRIP -1
 
 #define CREATE_TRACE_POINTS
-#include <trace/events/thermal_power_allocator.h>
+#include <drivers/thermal/thermal_trace_ipa.h>
 #undef CREATE_TRACE_POINTS
 #include <trace/hooks/thermal.h>
 
