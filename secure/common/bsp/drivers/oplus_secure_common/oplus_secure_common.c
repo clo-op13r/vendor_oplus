@@ -49,7 +49,7 @@
 #include "oplus_secure_common.h"
 #include <linux/init.h>
 #ifdef QCOM_QSEELOG_ENCRYPT
-#include <linux/qcom_scm.h>
+#include <linux/firmware/qcom/qcom_scm.h>
 #endif //QCOM_QSEELOG_ENCRYPT
 
 #define OEM_FUSE_OFF        "0"

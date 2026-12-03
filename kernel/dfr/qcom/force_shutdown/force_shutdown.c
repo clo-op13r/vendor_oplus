@@ -21,7 +21,7 @@
 #if LINUX_VERSION_CODE > KERNEL_VERSION(6, 6, 0)
 	#include <linux/firmware/qcom/qcom_scm.h>
 #else
-	#include <linux/qcom_scm.h>
+	#include <linux/firmware/qcom/qcom_scm.h>
 #endif
 
 
