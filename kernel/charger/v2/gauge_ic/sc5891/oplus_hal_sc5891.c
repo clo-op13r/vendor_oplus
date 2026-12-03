@@ -2920,8 +2920,7 @@ static void sc5891_hardware_init_work(struct work_struct *work)
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
 static int sc5891_probe(struct i2c_client *client)
 #else
-static int sc5891_probe(struct i2c_client *client,
-const struct i2c_device_id *id)
+static int sc5891_probe(struct i2c_client *client)
 #endif
 {
 	struct sc5891_device *chip;

@@ -33,8 +33,8 @@
 #include "../../oplus_gauge.h"
 #else
 #include "oplus_gauge.h"
-#include <linux/pinctrl/consumer.h>
 #endif
+#include <linux/pinctrl/consumer.h>
 #include <linux/gpio/consumer.h>
 #include <oplus_chg_module.h>
 

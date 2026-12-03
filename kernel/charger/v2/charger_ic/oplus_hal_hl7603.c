@@ -1134,7 +1134,7 @@ static void oplus_hl7603_retry_init_work(struct work_struct *work)
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
 static int hl7603_driver_probe(struct i2c_client *client)
 #else
-static int hl7603_driver_probe(struct i2c_client *client, const struct i2c_device_id *id)
+static int hl7603_driver_probe(struct i2c_client *client)
 #endif
 {
 	struct chip_hl7603 *chip;

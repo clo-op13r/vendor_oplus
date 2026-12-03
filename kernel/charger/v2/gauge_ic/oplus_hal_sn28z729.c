@@ -4436,7 +4436,7 @@ static int sn28z729_vars_init(struct chip_sn28z729 *chip)
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
 static int sn28z729_driver_probe(struct i2c_client *client)
 #else
-static int sn28z729_driver_probe(struct i2c_client *client, const struct i2c_device_id *id)
+static int sn28z729_driver_probe(struct i2c_client *client)
 #endif
 {
 	int rc = 0;

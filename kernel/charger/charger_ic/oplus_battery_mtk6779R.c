@@ -1,3 +1,4 @@
+#include <linux/pinctrl/consumer.h>
 /************************************************************************************
 ** OPLUS_FEATURE_CHG_BASIC
 ** Copyright (C), 2018-2019, OPLUS Mobile Comm Corp., Ltd

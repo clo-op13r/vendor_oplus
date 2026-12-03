@@ -1,3 +1,4 @@
+#include <linux/pinctrl/consumer.h>
 // SPDX-License-Identifier: GPL-2.0-only
 /*
  * Copyright (C) 2018-2020 . Oplus All rights reserved.
@@ -785,8 +786,7 @@ static int init_da9313_proc(struct chip_da9313 *da)
 	return 0;
 }
 
-static int da9313_driver_probe(struct i2c_client *client,
-			       const struct i2c_device_id *id)
+static int da9313_driver_probe(struct i2c_client *client)
 {
 	struct chip_da9313 *divider_ic;
 	int ret = 0;

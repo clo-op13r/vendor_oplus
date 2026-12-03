@@ -3720,7 +3720,7 @@ static void mpc7022_effect_term_volt_init(struct chip_mpc7022 *chip)
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
 static int mpc7022_driver_probe(struct i2c_client *client)
 #else
-static int mpc7022_driver_probe(struct i2c_client *client, const struct i2c_device_id *id)
+static int mpc7022_driver_probe(struct i2c_client *client)
 #endif
 {
 	int rc = 0;

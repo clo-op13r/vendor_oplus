@@ -4131,8 +4131,7 @@ struct oplus_chg_ic_virq sc96257_cp_virq_table[] = {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
 static int sc96257_driver_probe(struct i2c_client *client)
 #else
-static int sc96257_driver_probe(struct i2c_client *client,
-				const struct i2c_device_id *id)
+static int sc96257_driver_probe(struct i2c_client *client)
 #endif
 {
 	struct oplus_sc96257 *chip;

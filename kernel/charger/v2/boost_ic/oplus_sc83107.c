@@ -3280,8 +3280,7 @@ static const struct of_device_id sc83107_charger_match_table[] = {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
 static int sc83107_charger_probe(struct i2c_client *client)
 #else
-static int sc83107_charger_probe(struct i2c_client *client,
-		    const struct i2c_device_id *id)
+static int sc83107_charger_probe(struct i2c_client *client)
 #endif
 {
 	struct sc83107_chip *chip;

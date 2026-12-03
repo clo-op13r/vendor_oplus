@@ -1751,8 +1751,7 @@ static bool sc8517_check_device_is_exist(struct i2c_client *client)
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
 static int sc8517_charger_probe(struct i2c_client *client)
 #else
-static int sc8517_charger_probe(struct i2c_client *client,
-                                const struct i2c_device_id *id)
+static int sc8517_charger_probe(struct i2c_client *client)
 #endif
 {
 	int ret;

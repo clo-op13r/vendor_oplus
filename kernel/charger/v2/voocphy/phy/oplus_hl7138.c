@@ -1,3 +1,4 @@
+#include <linux/pinctrl/consumer.h>
 // SPDX-License-Identifier: GPL-2.0-only
 /*
  * Copyright (C) 2020-2022 Opus. All rights reserved.
@@ -1933,8 +1934,7 @@ static int hl7138_parse_dt(struct oplus_voocphy_manager *chip)
 	return 0;
 }
 
-static int hl7138_charger_probe(struct i2c_client *client,
-					const struct i2c_device_id *id)
+static int hl7138_charger_probe(struct i2c_client *client)
 {
 	struct hl7138_device *chip;
 	struct oplus_voocphy_manager *voocphy;

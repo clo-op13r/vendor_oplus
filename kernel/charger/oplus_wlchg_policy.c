@@ -1,3 +1,4 @@
+#include <linux/pinctrl/consumer.h>
 #define pr_fmt(fmt) "WLCHG: %s: " fmt, __func__
 
 #include <linux/interrupt.h>

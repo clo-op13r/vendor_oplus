@@ -3142,8 +3142,7 @@ struct oplus_chg_ic_virq nu1669_cp_virq_table[] = {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
 static int nu1669_driver_probe(struct i2c_client *client)
 #else
-static int nu1669_driver_probe(struct i2c_client *client,
-				const struct i2c_device_id *id)
+static int nu1669_driver_probe(struct i2c_client *client)
 #endif
 {
 	struct oplus_nu1669 *chip;

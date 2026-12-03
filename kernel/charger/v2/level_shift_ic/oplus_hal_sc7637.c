@@ -775,7 +775,7 @@ static int sc7637_hardware_init(struct chip_sc7637 *chip)
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
 static int chip_sc7637_probe(struct i2c_client *client)
 #else
-static int chip_sc7637_probe(struct i2c_client *client, const struct i2c_device_id *id)
+static int chip_sc7637_probe(struct i2c_client *client)
 #endif
 {
 	struct oplus_chg_ic_cfg ic_cfg = { 0 };

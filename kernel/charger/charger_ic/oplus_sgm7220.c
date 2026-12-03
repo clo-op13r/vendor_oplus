@@ -1,3 +1,4 @@
+#include <linux/pinctrl/consumer.h>
 /* sgm7220.c -- SGMICRO SGM7220 USB TYPE-C Controller device driver */
 /* Copyright (c) 2009-2019, Linux Foundation. All rights reserved.
  *

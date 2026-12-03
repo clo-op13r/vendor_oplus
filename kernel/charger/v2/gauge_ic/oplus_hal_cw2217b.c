@@ -1926,7 +1926,7 @@ err:
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
 static int cw2217_probe(struct i2c_client *client)
 #else
-static int cw2217_probe(struct i2c_client *client, const struct i2c_device_id *id)
+static int cw2217_probe(struct i2c_client *client)
 #endif
 {
 	int ret;

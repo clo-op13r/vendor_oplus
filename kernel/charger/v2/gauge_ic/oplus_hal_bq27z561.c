@@ -3751,7 +3751,7 @@ static void fg_ic_init(struct chip_bq27z561 *fg_ic)
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
 static int bq27z561_driver_probe(struct i2c_client *client)
 #else
-static int bq27z561_driver_probe(struct i2c_client *client, const struct i2c_device_id *id)
+static int bq27z561_driver_probe(struct i2c_client *client)
 #endif
 {
 	struct chip_bq27z561 *fg_ic;

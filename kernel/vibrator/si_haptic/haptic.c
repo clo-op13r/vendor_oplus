@@ -1,3 +1,4 @@
+#include <linux/pinctrl/consumer.h>
 /*
  *  Silicon Integrated Co., Ltd haptic sih688x haptic driver file
  *
@@ -4612,8 +4613,7 @@ static int vibrator_init(sih_haptic_t *sih_haptic)
 	return ret;
 }
 
-static int sih_i2c_probe(struct i2c_client *i2c,
-	const struct i2c_device_id *id)
+static int sih_i2c_probe(struct i2c_client *i2c)
 {
 	sih_haptic_t *sih_haptic;
 	struct device_node *np = i2c->dev.of_node;

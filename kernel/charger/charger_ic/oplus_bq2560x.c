@@ -1,3 +1,4 @@
+#include <linux/pinctrl/consumer.h>
 /*
  * BQ2560x battery charging driver
  *

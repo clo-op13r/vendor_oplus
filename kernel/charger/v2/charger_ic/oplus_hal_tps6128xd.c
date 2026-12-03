@@ -942,7 +942,7 @@ static void oplus_tps6128xd_retry_init_work(struct work_struct *work)
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
 static int tps6128xd_driver_probe(struct i2c_client *client)
 #else
-static int tps6128xd_driver_probe(struct i2c_client *client, const struct i2c_device_id *id)
+static int tps6128xd_driver_probe(struct i2c_client *client)
 #endif
 {
 	struct chip_tps6128xd *chip;

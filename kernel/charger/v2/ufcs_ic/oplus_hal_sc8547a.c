@@ -2970,8 +2970,7 @@ static int sc8547a_parse_dt(struct sc8547a_device *chip)
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
 static int sc8547a_driver_probe(struct i2c_client *client)
 #else
-static int sc8547a_driver_probe(struct i2c_client *client,
-				const struct i2c_device_id *id)
+static int sc8547a_driver_probe(struct i2c_client *client)
 #endif
 {
 	struct sc8547a_device *chip;

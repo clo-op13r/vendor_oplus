@@ -1,3 +1,4 @@
+#include <linux/pinctrl/consumer.h>
 // SPDX-License-Identifier: GPL-2.0-only
 /*
  * Copyright (C) 2021-2021 Oplus. All rights reserved.
@@ -1027,8 +1028,7 @@ static int sgm41512_hw_init(struct sgm41512_chip *chip)
 	return 0;
 }
 
-static int sgm41512_driver_probe(struct i2c_client *client,
-				 const struct i2c_device_id *id)
+static int sgm41512_driver_probe(struct i2c_client *client)
 {
 	int rc = 0;
 	struct sgm41512_chip *chip;

@@ -1,3 +1,4 @@
+#include <linux/pinctrl/consumer.h>
 // SPDX-License-Identifier: GPL-2.0-only
 /*
  * Copyright (C) 2018-2020 Oplus. All rights reserved.
@@ -3476,8 +3477,7 @@ struct oplus_chg_ic_virq mp2650_virq_table[] = {
 	{ .virq_id = OPLUS_IC_VIRQ_PLUGIN },
 };
 
-static int mp2650_driver_probe(struct i2c_client *client,
-			       const struct i2c_device_id *id)
+static int mp2650_driver_probe(struct i2c_client *client)
 {
 	int ret = 0;
 	struct chip_mp2650 *chg_ic;

@@ -1211,7 +1211,7 @@ static int init_voocbin_proc(struct op10_chip *chip)
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
 static int op10_driver_probe(struct i2c_client *client)
 #else
-static int op10_driver_probe(struct i2c_client *client, const struct i2c_device_id *id)
+static int op10_driver_probe(struct i2c_client *client)
 #endif
 {
 	struct op10_chip *chip;
