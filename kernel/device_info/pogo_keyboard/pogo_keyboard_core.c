@@ -2609,7 +2609,7 @@ static void pogo_keyboard_lcd_notify_reg_work(struct work_struct *work)
     pogo_keyboard_client->lcd_notify_reg = true;
 }
 
-#ifdef CONFIG_OPLUS_POGOPIN_FUNCTION
+#if 0 /* get_pogo_keyboard_operations not exported in 6.6 msm-kernel */
 extern struct pogo_keyboard_operations *get_pogo_keyboard_operations(void);
 #else
 struct pogo_keyboard_operations *get_pogo_keyboard_operations(void)
