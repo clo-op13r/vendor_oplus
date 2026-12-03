@@ -39,7 +39,7 @@ def define_oplus_local_modules():
         ],
         includes = ["."],
         copts = select({
-            "//conditions:default": [],
+            "//conditions:default": ["-I$(srctree)/drivers/thermal"],
         }),
     )
 

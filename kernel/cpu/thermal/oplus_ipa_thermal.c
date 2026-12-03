@@ -28,9 +28,8 @@
 #define INVALID_TRIP -1
 
 #define CREATE_TRACE_POINTS
-#include <trace/events/thermal_power_allocator.h>
+#include <drivers/thermal/thermal_trace_ipa.h>
 #undef CREATE_TRACE_POINTS
-#include <trace/hooks/thermal.h>
 
 
 extern int get_current_shell_temp(void);
@@ -118,10 +117,12 @@ static void reset_ipa_trips(struct oplus_thermal_data *data)
 	params->trip_control_temp = INVALID_TRIP;
 
 	for (i = 0; i < tz->num_trips; i++) {
+		struct thermal_trip trip;
 		enum thermal_trip_type type;
 		int ret;
 
-		ret = tz->ops->get_trip_type(tz, i, &type);
+		ret = thermal_zone_get_trip(tz, i, &trip);
+		type = trip.type;
 		if (ret) {
 			dev_warn(&tz->device, "Failed to get trip point %d type: %d\n", i, ret);
 			continue;
@@ -160,7 +161,7 @@ static void allow_maximum_power(struct oplus_thermal_data *data)
 	mutex_unlock(&data->lock);
 	mutex_lock(&tz->lock);
 	list_for_each_entry(instance, &tz->thermal_instances, tz_node) {
-		if (instance->trip != control_temp ||
+		if (control_temp < 0 || instance->trip != &tz->trips[control_temp] ||
 		    (!cdev_is_power_actor(instance->cdev)))
 			continue;
 		instance->target = 0;
@@ -390,7 +391,7 @@ static int oplus_ipa_controller(struct oplus_thermal_data *data, int control_tem
 	num_actors = 0;
 	total_weight = 0;
 	list_for_each_entry(instance, &tz->thermal_instances, tz_node) {
-		if ((instance->trip == trip_max_desired_temperature) &&
+		if ((trip_max_desired_temperature >= 0 && instance->trip == &tz->trips[trip_max_desired_temperature]) &&
 		    cdev_is_power_actor(instance->cdev)) {
 			num_actors++;
 			total_weight += instance->weight;
@@ -435,7 +436,7 @@ static int oplus_ipa_controller(struct oplus_thermal_data *data, int control_tem
 		struct cpufreq_cooling_device *cpufreq_cdev = instance->cdev->devdata;
 		int level;
 
-		if (instance->trip != trip_max_desired_temperature)
+		if (trip_max_desired_temperature < 0 || instance->trip != &tz->trips[trip_max_desired_temperature])
 			continue;
 
 		if (!cdev_is_power_actor(cdev))
@@ -453,10 +454,12 @@ static int oplus_ipa_controller(struct oplus_thermal_data *data, int control_tem
 
 
 		if (use_thermalcontrol_limit && data->ipa_param->clt_state_limit[i] > 0 && data->ipa_param->sustainable_power < CPU_POWER_MAX) {
+			rcu_read_lock();
 			for(level = cpufreq_cdev->max_level; level > 0; level--) {
-				if(data->ipa_param->clt_state_limit[i] >= cpufreq_cdev->em->table[level].frequency)
+				if(data->ipa_param->clt_state_limit[i] >= em_perf_state_from_pd(cpufreq_cdev->em)[level].frequency)
 					break;
 			}
+			rcu_read_unlock();
 			if (cdev->ops->state2power(cdev, (cpufreq_cdev->max_level - level),
 						   &max_power[i])) {
 				continue;
@@ -475,7 +478,6 @@ static int oplus_ipa_controller(struct oplus_thermal_data *data, int control_tem
 	}
 
 	power_range = pid_controller(data, control_temp, max_allocatable_power);
-	trace_android_vh_thermal_power_cap(&power_range);
 	divvy_up_power(weighted_req_power, max_power, num_actors,
 		       total_weighted_req_power, power_range, granted_power,
 		       extra_actor_power);
@@ -487,7 +489,7 @@ static int oplus_ipa_controller(struct oplus_thermal_data *data, int control_tem
 		struct cpufreq_cooling_device *cpufreq_cdev = instance->cdev->devdata;
 		struct cpufreq_policy *policy = cpufreq_cdev->policy;
 		u32 ncpus, last_load;
-		if (instance->trip != trip_max_desired_temperature)
+		if (trip_max_desired_temperature < 0 || instance->trip != &tz->trips[trip_max_desired_temperature])
 			continue;
 
 		if (!cdev_is_power_actor(instance->cdev))
@@ -610,8 +612,11 @@ static void oplus_ipa_thermal(struct oplus_thermal_data *data)
 
 	mutex_lock(&data->lock);
 
-	ret = tz->ops->get_trip_temp(tz, params->trip_switch_on,
-				     &switch_on_temp);
+	{
+		struct thermal_trip trip;
+		ret = thermal_zone_get_trip(tz, params->trip_switch_on, &trip);
+		switch_on_temp = trip.temperature;
+	}
 
 	if (!ret && tz->temperature < switch_on_temp) {
 		reset_ipa_params(data);
@@ -622,8 +627,11 @@ static void oplus_ipa_thermal(struct oplus_thermal_data *data)
 
 	params->switched_on = true;
 
-	ret = tz->ops->get_trip_temp(tz, params->trip_control_temp,
-				     &control_temp);
+	{
+		struct thermal_trip trip;
+		ret = thermal_zone_get_trip(tz, params->trip_control_temp, &trip);
+		control_temp = trip.temperature;
+	}
 	if (ret) {
 		pr_warn("Failed to get the maximum desired temperature: %d\n",
 			ret);
