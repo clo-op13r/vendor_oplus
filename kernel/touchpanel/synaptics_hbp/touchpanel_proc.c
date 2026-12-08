@@ -552,16 +552,16 @@ static ssize_t proc_fingerprint_trigger_write(struct file *file,
 				tcm->fp_info.touch_state = 1;
 				tcm->is_fp_down = true;
 				touch_call_notifier_fp(tcm, &tcm->fp_info);
-				TPD_INFO("screen on fingerprint down : (%d, %d)\n", tcm->fp_info.x, tcm->fp_info.y);
+				TPD_DEBUG("screen on fingerprint down : (%d, %d)\n", tcm->fp_info.x, tcm->fp_info.y);
 				tp_healthinfo_report(&tcm->monitor_data, HEALTH_REPORT, "screen_on_fp_down");
 			} else {
-				TPD_INFO("fingerprint down msg do not send again...\n");
+				TPD_DEBUG("fingerprint down msg do not send again...\n");
 			}
 		} else {
 			tcm->fp_info.touch_state = 0;
 			tcm->is_fp_down = false;
 			touch_call_notifier_fp(tcm, &tcm->fp_info);
-			TPD_INFO("screen on fingerprint up : (%d, %d)\n", tcm->fp_info.x, tcm->fp_info.y);
+			TPD_DEBUG("screen on fingerprint up : (%d, %d)\n", tcm->fp_info.x, tcm->fp_info.y);
 			tp_healthinfo_report(&tcm->monitor_data, HEALTH_REPORT, "screen_on_fp_up");
 		}
 	} else {
