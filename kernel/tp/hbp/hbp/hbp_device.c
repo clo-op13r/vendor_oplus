@@ -405,7 +405,6 @@ exit:
 	return hbp_dev;
 }
 
-#if 0
 static void hbp_pm_awake(struct hbp_core *hbp, bool hold)
 {
 	static DEFINE_SPINLOCK(ws_lock);
@@ -421,7 +420,7 @@ static void hbp_pm_awake(struct hbp_core *hbp, bool hold)
 			__pm_stay_awake(hbp->ws);
 		}
 		count++;
-	} else {
+	} else if (count > 0) {
 		count--;
 		if (!count) {
 			__pm_relax(hbp->ws);
@@ -429,7 +428,6 @@ static void hbp_pm_awake(struct hbp_core *hbp, bool hold)
 	}
 	spin_unlock(&ws_lock);
 }
-#endif
 
 static void hbp_pm_wakeup_timeout(struct hbp_core *hbp, const unsigned long j)
 {
@@ -736,9 +734,13 @@ static irqreturn_t hbp_irq_threaded_fn(int irq, void *dev_id)
 	enum irq_reason reason = IRQ_REASON_NORMAL;
 	int ret = 0;
 	int obj_attention = 0;
+	bool suspended = unlikely(hbp_dev->state == HBP_PANEL_EVENT_SUSPEND ||
+		(hbp_dev->state == HBP_PANEL_EVENT_EARLY_SUSPEND));
+	bool wake_event = false;
 
-	//hbp_pm_awake(g_hbp, true);
-	hbp_pm_wakeup_timeout(g_hbp, HZ);
+	if (suspended) {
+		hbp_pm_awake(g_hbp, true);
+	}
 
 	ret = hbp_dev->dev_ops->get_irq_reason(hbp_dev->priv, &reason);
 	if (ret < 0) {
@@ -757,8 +759,7 @@ static irqreturn_t hbp_irq_threaded_fn(int irq, void *dev_id)
 	}
 
 	//black gesture or fingerprint flow
-	if (unlikely(hbp_dev->state == HBP_PANEL_EVENT_SUSPEND ||
-		(hbp_dev->state == HBP_PANEL_EVENT_EARLY_SUSPEND))) {
+	if (suspended) {
 		if (reason == IRQ_REASON_GESTURE_DIFF) {
 			//for debug gesture, record frame data
 			if (hbp_dev->debug.report_gesture_frm) {
@@ -771,6 +772,12 @@ static irqreturn_t hbp_irq_threaded_fn(int irq, void *dev_id)
 				hbp_err("failed to get gesture type\n");
 			} else {
 				hbp_gesture_report(hbp_dev, &gesture);
+				if (gesture.type == FingerprintDown ||
+					gesture.type == FingerprintEarlyDown ||
+					gesture.type == FingerprintUp ||
+					gesture.type != UnknownGesture) {
+					wake_event = true;
+				}
 				//for debug gesture, record frame data
 				if (hbp_dev->debug.report_gesture_frm) {
 					goto report_frame;
@@ -813,7 +820,12 @@ report_frame:
 	}
 
 exit:
-	//hbp_pm_awake(g_hbp, false);
+	if (suspended) {
+		hbp_pm_awake(g_hbp, false);
+		if (wake_event) {
+			hbp_pm_wakeup_timeout(g_hbp, HZ);
+		}
+	}
 	return IRQ_HANDLED;
 }
 

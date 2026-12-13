@@ -597,13 +597,13 @@ static int hbp_core_probe(struct platform_device *pdev)
 	ret = hbp_main_dt(pdev->dev.of_node, hbp);
 	if (ret < 0) {
 		hbp_err("failed to parse device tree\n");
-		goto exit;
+		goto err_free;
 	}
 
 	hbp->ws = wakeup_source_register(hbp->dev, "hbp_ws");
 	if (!hbp->ws) {
 		hbp_err("failed to register wakeup source\n");
-		goto exit;
+		goto err_free;
 	}
 
 	hbp->state_st = STATE_WAKEUP;
@@ -616,14 +616,20 @@ static int hbp_core_probe(struct platform_device *pdev)
 	ret = core_register_dev(hbp);
 	if (ret < 0) {
 		hbp_err("failed to register hbp device\n");
-		goto exit;
+		goto err_ws;
 	}
 
 	hbp_register_sysfs(hbp);
 
 	g_hbp = hbp;
 
-exit:
+	hbp_info("exit %d.\n", ret);
+	return ret;
+
+err_ws:
+	wakeup_source_unregister(hbp->ws);
+err_free:
+	kfree(hbp);
 	hbp_info("exit %d.\n", ret);
 	return ret;
 }
@@ -640,6 +646,9 @@ static int hbp_core_remove(struct platform_device *pdev)
 	device_destroy(hbp->cls, MKDEV(hbp->major, 0));
 	unregister_chrdev(hbp->major, HBP_CORE);
 	class_destroy(hbp->cls);
+	if (hbp->ws) {
+		wakeup_source_unregister(hbp->ws);
+	}
 
 	kfree(hbp);
 

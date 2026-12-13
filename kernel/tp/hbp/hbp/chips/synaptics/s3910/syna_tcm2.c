@@ -59,8 +59,8 @@ static int syna_get_frame(void *priv, u8 *raw, u32 rawsize)
 	const int header_size = 3;
 	unsigned int total_size = 0;
 
-	if (!raw) {
-		hbp_err("raw is NULL\n");
+	if (!raw || rawsize < header_size) {
+		hbp_err("raw buffer invalid (raw=%p, rawsize=%u)\n", raw, rawsize);
 		return -1;
 	}
 
@@ -98,13 +98,14 @@ static int syna_get_frame(void *priv, u8 *raw, u32 rawsize)
 	raw[2] = (unsigned char)(tcm_hcd->tcm_dev->external_buf.data_length >> 8);
 	if (tcm_hcd->tcm_dev->external_buf.data_length > 0) {
 		retval = syna_pal_mem_cpy(&raw[header_size],
-				(total_size - header_size),
+				(rawsize - header_size),
 				tcm_hcd->tcm_dev->external_buf.buf,
 				tcm_hcd->tcm_dev->external_buf.data_length,
 				tcm_hcd->tcm_dev->external_buf.data_length);
 		if (retval < 0) {
 			hbp_err("Fail to copy data to buffer, size: %d\n",
 				tcm_hcd->tcm_dev->external_buf.data_length);
+			syna_tcm_buf_unlock(&tcm_hcd->tcm_dev->external_buf);
 			return -1;
 		}
 	}
