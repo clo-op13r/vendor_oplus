@@ -162,6 +162,7 @@ static int syna_get_irq_reason(void *priv, enum irq_reason *reason)
 			&tcm_hcd->status_report_code,
 			&tcm_hcd->event_data);
 	if (retval < 0) {
+		tcm_hcd->status_report_code = 0;
 		hbp_err("Fail to get event data\n");
 		syna_hw_reset(tcm_hcd);
 		return -1;
@@ -192,6 +193,7 @@ static int syna_get_irq_reason(void *priv, enum irq_reason *reason)
 		hbp_err("get error data, need reset devices...\n");
 		syna_hw_reset(tcm_hcd);
 		tcm_hcd->report_code_err_cnt = 0;
+		tcm_hcd->status_report_code = 0;
 		hbp_exception_report(EXCEP_IRQ, "syna_tcm_get_event_data fail", sizeof("syna_tcm_get_event_data fail"));
 		return -1;
 	}
@@ -247,19 +249,17 @@ static int syna_get_gesture(void *priv, struct gesture_info *gesture)
 		return -1;
 	}
 
-	/* TODO: get gesture */
-	// tcm_hcd->status_report_code = 0;
-	// retval = syna_tcm_get_event_data(tcm_hcd->tcm_dev,
-	// 		&tcm_hcd->status_report_code,
-	// 		&tcm_hcd->event_data);
-	// if (retval < 0) {
-	// 	hbp_err("Fail to get event data\n");
-	// 	return -1;
-	// }
+	/* The IRQ handler must have read a fresh report before decoding it. */
+	if (!tcm_hcd->status_report_code || !tcm_hcd->event_data.data_length)
+		return -ENODATA;
+
+	tcm_hcd->tp_data.gesture_id = 0;
 	retval = syna_tcm_parse_touch_report(tcm_hcd->tcm_dev,
-				tcm_hcd->event_data.buf,
-				tcm_hcd->event_data.data_length,
-				&tcm_hcd->tp_data);
+			tcm_hcd->event_data.buf,
+			tcm_hcd->event_data.data_length,
+			&tcm_hcd->tp_data);
+	if (retval < 0)
+		return retval;
 
 	touch_data = &tcm_hcd->tp_data;
 	gesture->type = UnknownGesture;
